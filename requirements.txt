@@ -1,0 +1,66 @@
+# NetworkSentinel - College Major Project
+# Networking Security Application Requirements
+
+# Core Networking
+scapy>=2.5.0
+dpkt>=1.9.8
+pycryptodome>=3.19.0
+cryptography>=41.0.7
+
+# Bluetooth
+bleak>=0.21.1
+pybluez>=0.23; sys_platform == 'linux'
+core-ble>=0.1.0; sys_platform == 'darwin'
+
+# Wi-Fi
+wifi>=2.1.1
+iwlib>=0.1.3; sys_platform == 'linux'
+pywifi>=1.1.18
+
+# AI/ML & Math
+numpy>=1.26.2
+scipy>=1.11.4
+scikit-learn>=1.3.2
+tensorflow>=2.15.0; platform_system != 'Darwin'
+torch>=2.1.0
+
+# Audio Analysis
+librosa>=0.10.1
+sounddevice>=0.4.6
+pyaudio>=0.2.14
+
+# OSINT & Security
+requests>=2.31.0
+python-nmap>=0.7.1
+shodan>=1.30.0
+haveibeenpwned>=2.0.0
+
+# UI Framework
+kivy>=2.3.0
+kivymd>=1.2.0
+tailwind-css>=0.1.0
+
+# System & Privilege
+psutil>=5.9.7
+pyperclip>=1.8.2
+pexpect>=4.9.0
+
+# Data & Config
+pyyaml>=6.0.1
+python-dotenv>=1.0.0
+pandas>=2.1.4
+
+# Testing
+pytest>=7.4.4
+pytest-asyncio>=0.21.1
+hypothesis>=6.92.1
+
+# Utilities
+colorama>=0.4.6
+tqdm>=4.66.1
+rich>=13.7.0
+click>=8.1.7
+asyncio>=3.4.3
+aiohttp>=3.9.1
+
+# Post-Quantum Cryptography

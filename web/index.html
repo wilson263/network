@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetworkSentinel - Advanced Network Security Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: {
+                            50: '#f0f0f5',
+                            100: '#e0e0e8',
+                            200: '#c0c0d0',
+                            300: '#a0a0b8',
+                            400: '#8080a0',
+                            500: '#6060a0',
+                            600: '#4040a0',
+                            700: '#2020a0',
+                            800: '#1010a0',
+                            900: '#080820',
+                            950: '#040410',
+                        },
+                        cyber: {
+                            cyan: '#00f5ff',
+                            blue: '#0066ff',
+                            purple: '#8800ff',
+                            pink: '#ff0080',
+                            green: '#00ff88',
+                            yellow: '#ffcc00',
+                            red: '#ff3366',
+                        }
+                    },
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                        'cyber-grid': 'linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        body {
+            background: #040410;
+            color: #e0e0e8;
+            overflow-x: hidden;
+        }
+        
+        /* Animated background grid */
+        .bg-grid {
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+        
+        /* Glassmorphism card */
+        .glass-card {
+            background: rgba(16, 16, 48, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 245, 255, 0.1);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(0, 245, 255, 0.1);
+        }
+        
+        .glass-card:hover {
+            border-color: rgba(0, 245, 255, 0.3);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(0, 245, 255, 0.2),
+                0 0 20px rgba(0, 245, 255, 0.1);
+        }
+        
+        /* Neon glow effects */
+        .neon-cyan {
+            text-shadow: 0 0 10px rgba(0, 245, 255, 0.5), 0 0 20px rgba(0, 245, 255, 0.3);
+        }
+        
+        .neon-border {
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.2);
+        }
+        
+        /* Animated scan line */
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 245, 255, 0.5), transparent);
+            animation: scanDown 4s linear infinite;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        @keyframes scanDown {
+            0% { top: -2px; }
+            100% { top: 100%; }
+        }
+        
+        /* Pulse animation */
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        /* Data flow animation */
+        @keyframes dataFlow {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+        
+        .data-flow {
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(0, 245, 255, 0.3) 50%, 
+                transparent 100%);
+            background-size: 200% 100%;
+            animation: dataFlow 2s linear infinite;
+        }
+        
+        /* Sector cards hover effect */
+        .sector-card {
+            transition: all 0.3s ease;
+        }
+        
+        .sector-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        /* Status indicator */
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .status-online { background: #00ff88; box-shadow: 0 0 10px #00ff88; }
+        .status-warning { background: #ffcc00; box-shadow: 0 0 10px #ffcc00; }
+        .status-critical { background: #ff3366; box-shadow: 0 0 10px #ff3366; }
+        .status-offline { background: #666; }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 245, 255, 0.3);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 245, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-obsidian-950 bg-grid">
+    <!-- Scan line effect -->
+    <div class="scan-line"></div>
+    
+    <!-- Main container -->
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <header class="mb-8">
+            <div class="flex items-center justify-between glass-card rounded-2xl p-6">
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-cyber-cyan to-cyber-blue flex items-center justify-center">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                        </div>
+                        <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-cyber-green rounded-full pulse-glow"></div>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyber-cyan to-cyber-blue neon-cyan">
+                            NetworkSentinel
+                        </h1>
+                        <p class="text-sm text-gray-400">Advanced Network Security Platform v1.0</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <div class="text-right">
+                        <p class="text-xs text-gray-500">System Status</p>
+                        <div class="flex items-center justify-end space-x-2">
+                            <span class="status-dot status-online"></span>
+                            <span class="text-cyber-green text-sm">OPERATIONAL</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-gray-500">Current Time</p>
+                        <p class="text-sm font-mono" id="current-time">--:--:--</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="glass-card rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500">Network Devices</p>
+                        <p class="text-2xl font-bold text-cyber-cyan" id="device-count">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-cyber-cyan/20 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-cyber-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500">Active Alerts</p>
+                        <p class="text-2xl font-bold text-cyber-yellow" id="alert-count">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-cyber-yellow/20 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-cyber-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500">Threat Level</p>
+                        <p class="text-2xl font-bold text-cyber-green" id="threat-level">LOW</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-cyber-green/20 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-cyber-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card rounded-xl p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500">PQC Compliance</p>
+                        <p class="text-2xl font-bold text-cyber-purple" id="pqc-score">--%</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-cyber-purple/20 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-cyber-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Left Column - Sectors -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Sector Navigation -->
+                <div class="glass-card rounded-xl p-4">
+                    <h2 class="text-lg font-semibold mb-4 text-cyber-cyan">SECTORS</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <button onclick="showSector('recon')" class="sector-card glass-card rounded-lg p-3 text-center hover:bg-cyber-cyan/10">
+                            <div class="text-2xl mb-1">📡</div>
+                            <p class="text-xs font-semibold">RECON</p>
+                            <p class="text-[10px] text-gray-500">Visibility</p>
+                        </button>
+                        <button onclick="showSector('tactical')" class="sector-card glass-card rounded-lg p-3 text-center hover:bg-cyber-blue/10">
+                            <div class="text-2xl mb-1">⚔️</div>
+                            <p class="text-xs font-semibold">TACTICAL</p>
+                            <p class="text-[10px] text-gray-500">Auditing</p>
+                        </button>
+                        <button onclick="showSector('intelligence')" class="sector-card glass-card rounded-lg p-3 text-center hover:bg-cyber-purple/10">
+                            <div class="text-2xl mb-1">🧠</div>
+                            <p class="text-xs font-semibold">INTELLIGENCE</p>
+                            <p class="text-[10px] text-gray-500">Analysis</p>
+                        </button>
+                        <button onclick="showSector('identity')" class="sector-card glass-card rounded-lg p-3 text-center hover:bg-cyber-pink/10">
+                            <div class="text-2xl mb-1">🛡️</div>
+                            <p class="text-xs font-semibold">IDENTITY</p>
+                            <p class="text-[10px] text-gray-500">Security</p>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Sector Content Area -->
+                <div id="sector-content" class="glass-card rounded-xl p-6 min-h-[300px]">
+                    <div class="text-center text-gray-500 py-12">
+                        <p class="text-lg mb-2">Select a sector to begin</p>
+                        <p class="text-sm">Each sector contains specialized security tools</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column - Status & Controls -->
+            <div class="space-y-6">
+                <!-- Kill Switch -->
+                <div class="glass-card rounded-xl p-4 border-cyber-red/30">
+                    <h2 class="text-lg font-semibold mb-4 text-cyber-red">EMERGENCY CONTROLS</h2>
+                    <button onclick="activateKillSwitch()" class="w-full py-4 px-6 rounded-lg bg-gradient-to-r from-cyber-red to-cyber-pink text-white font-bold text-lg hover:opacity-90 transition-all data-flow">
+                        🚨 KILL SWITCH
+                    </button>
+                    <p class="text-xs text-gray-500 mt-2 text-center">Disables all network interfaces immediately</p>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="glass-card rounded-xl p-4">
+                    <h2 class="text-lg font-semibold mb-4 text-cyber-cyan">RECENT ACTIVITY</h2>
+                    <div id="activity-log" class="space-y-2 max-h-64 overflow-y-auto">
+                        <div class="flex items-center space-x-2 text-sm">
+                            <span class="text-gray-500 text-xs">--:--</span>
+                            <span class="text-gray-400">System initialized</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- System Info -->
+                <div class="glass-card rounded-xl p-4">
+                    <h2 class="text-lg font-semibold mb-4 text-cyber-cyan">SYSTEM INFO</h2>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Interface:</span>
+                            <span class="text-cyber-cyan" id="sys-interface">wlan0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Root Access:</span>
+                            <span class="text-cyber-green" id="sys-root">Yes</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Uptime:</span>
+                            <span class="text-cyber-cyan" id="sys-uptime">00:00:00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Version:</span>
+                            <span class="text-gray-400">1.0.0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="glass-card rounded-xl p-4 text-center text-gray-500 text-sm">
+            <p>NetworkSentinel v1.0 - Advanced Network Security Platform</p>
+            <p class="text-xs mt-1">For authorized security testing only. Use responsibly.</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = 
+                now.toLocaleTimeString('en-US', { hour12: false });
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+        
+        // Sector content templates
+        const sectorContent = {
+            recon: `
+                <h2 class="text-xl font-bold mb-4 text-cyber-cyan">📡 SECTOR 01: RECON (Visibility)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">Network Scanner</h3>
+                        <p class="text-sm text-gray-400 mb-3">ARP-based discovery of all devices on the local network</p>
+                        <button onclick="runNetworkScan()" class="px-4 py-2 bg-cyber-cyan/20 text-cyber-cyan rounded hover:bg-cyber-cyan/30 text-sm">▶ Start Scan</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">BLE Sentinel</h3>
+                        <p class="text-sm text-gray-400 mb-3">Bluetooth Low Energy device detection and identification</p>
+                        <button onclick="startBLEScan()" class="px-4 py-2 bg-cyber-cyan/20 text-cyber-cyan rounded hover:bg-cyber-cyan/30 text-sm">▶ Start Scan</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">SSID Decloaker</h3>
+                        <p class="text-sm text-gray-400 mb-3">Identify hidden Wi-Fi networks not broadcasting SSIDs</p>
+                        <button onclick="startSSIDScan()" class="px-4 py-2 bg-cyber-cyan/20 text-cyber-cyan rounded hover:bg-cyber-cyan/30 text-sm">▶ Start Scan</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">RSSI Heatmapper</h3>
+                        <p class="text-sm text-gray-400 mb-3">Visual signal strength mapping for router location</p>
+                        <button onclick="startHeatmap()" class="px-4 py-2 bg-cyber-cyan/20 text-cyber-cyan rounded hover:bg-cyber-cyan/30 text-sm">▶ Start Mapping</button>
+                    </div>
+                </div>
+            `,
+            tactical: `
+                <h2 class="text-xl font-bold mb-4 text-cyber-blue">⚔️ SECTOR 02: TACTICAL (Auditing)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">Stress Tester</h3>
+                        <p class="text-sm text-gray-400 mb-3">Deauth/Auth DoS simulation for WPA2/WPA3 resilience</p>
+                        <button onclick="startStressTest()" class="px-4 py-2 bg-cyber-blue/20 text-cyber-blue rounded hover:bg-cyber-blue/30 text-sm">▶ Start Test</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">Beacon Flood</h3>
+                        <p class="text-sm text-gray-400 mb-3">Fake SSID flooding to test network congestion handling</p>
+                        <button onclick="startBeaconFlood()" class="px-4 py-2 bg-cyber-blue/20 text-cyber-blue rounded hover:bg-cyber-blue/30 text-sm">▶ Start Flood</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">Channel Hopper</h3>
+                        <p class="text-sm text-gray-400 mb-3">Auto-sync with target frequency during audits</p>
+                        <button onclick="startChannelHop()" class="px-4 py-2 bg-cyber-blue/20 text-cyber-blue rounded hover:bg-cyber-blue/30 text-sm">▶ Start Hopping</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">MitM Simulator</h3>
+                        <p class="text-sm text-gray-400 mb-3">Educational ARP/DNS spoofing for traffic analysis</p>
+                        <button onclick="startMitM()" class="px-4 py-2 bg-cyber-blue/20 text-cyber-blue rounded hover:bg-cyber-blue/30 text-sm">▶ Start Sim</button>
+                    </div>
+                </div>
+            `,
+            intelligence: `
+                <h2 class="text-xl font-bold mb-4 text-cyber-purple">🧠 SECTOR 03: INTELLIGENCE (Analysis)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">AI Anomaly Engine</h3>
+                        <p class="text-sm text-gray-400 mb-3">Heuristic monitoring for DDoS and data exfiltration</p>
+                        <button onclick="startAnomalyDetection()" class="px-4 py-2 bg-cyber-purple/20 text-cyber-purple rounded hover:bg-cyber-purple/30 text-sm">▶ Start Monitoring</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">Entropy Analyzer</h3>
+                        <p class="text-sm text-gray-400 mb-3">Detect hidden encrypted channels via payload analysis</p>
+                        <button onclick="startEntropyAnalysis()" class="px-4 py-2 bg-cyber-purple/20 text-cyber-purple rounded hover:bg-cyber-purple/30 text-sm">▶ Start Analysis</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">OSINT Leak Checker</h3>
+                        <p class="text-sm text-gray-400 mb-3">Check credentials against breach databases</p>
+                        <button onclick="checkBreaches()" class="px-4 py-2 bg-cyber-purple/20 text-cyber-purple rounded hover:bg-cyber-purple/30 text-sm">▶ Check Leaks</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">Deepfake Detector</h3>
+                        <p class="text-sm text-gray-400 mb-3">Real-time audio analysis for AI-synthesized voices</p>
+                        <button onclick="startDeepfakeDetection()" class="px-4 py-2 bg-cyber-purple/20 text-cyber-purple rounded hover:bg-cyber-purple/30 text-sm">▶ Start Detection</button>
+                    </div>
+                </div>
+            `,
+            identity: `
+                <h2 class="text-xl font-bold mb-4 text-cyber-pink">🛡️ SECTOR 04: IDENTITY (Security)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">PQC Auditor</h3>
+                        <p class="text-sm text-gray-400 mb-3">Check encryption against quantum-resistant standards</p>
+                        <button onclick="runPQCAudit()" class="px-4 py-2 bg-cyber-pink/20 text-cyber-pink rounded hover:bg-cyber-pink/30 text-sm">▶ Run Audit</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">Behavioral Lock</h3>
+                        <p class="text-sm text-gray-400 mb-3">Secondary security based on interaction patterns</p>
+                        <button onclick="enableBehavioralLock()" class="px-4 py-2 bg-cyber-pink/20 text-cyber-pink rounded hover:bg-cyber-pink/30 text-sm">▶ Enable</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">HID Injector</h3>
+                        <p class="text-sm text-gray-400 mb-3">BadUSB simulation for authorized testing</p>
+                        <button onclick="startHIDTest()" class="px-4 py-2 bg-cyber-pink/20 text-cyber-pink rounded hover:bg-cyber-pink/30 text-sm">▶ Start Test</button>
+                    </div>
+                    <div class="glass-card rounded-lg p-4">
+                        <h3 class="font-semibold mb-2">Kill Switch</h3>
+                        <p class="text-sm text-gray-400 mb-3">Emergency network shutdown on breach detection</p>
+                        <div class="flex space-x-2">
+                            <button onclick="armKillSwitch()" class="px-4 py-2 bg-cyber-pink/20 text-cyber-pink rounded hover:bg-cyber-pink/30 text-sm">🔒 Arm</button>
+                            <button onclick="disarmKillSwitch()" class="px-4 py-2 bg-gray-600/20 text-gray-400 rounded hover:bg-gray-600/30 text-sm">🔓 Disarm</button>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+        
+        // Show sector content
+        function showSector(sector) {
+            const content = document.getElementById('sector-content');
+            if (sectorContent[sector]) {
+                content.innerHTML = sectorContent[sector];
+            }
+        }
+        
+        // Add activity log entry
+        function addActivity(message, type = 'info') {
+            const log = document.getElementById('activity-log');
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            const colors = {
+                info: 'text-gray-400',
+                success: 'text-cyber-green',
+                warning: 'text-cyber-yellow',
+                error: 'text-cyber-red'
+            };
+            
+            const entry = document.createElement('div');
+            entry.className = 'flex items-center space-x-2 text-sm';
+            entry.innerHTML = `<span class="text-gray-500 text-xs">${time}</span><span class="${colors[type]}">${message}</span>`;
+            
+            log.insertBefore(entry, log.firstChild);
+            
+            // Keep only last 20 entries
+            while (log.children.length > 20) {
+                log.removeChild(log.lastChild);
+            }
+        }
+        
+        // Simulate button actions
+        function runNetworkScan() {
+            addActivity('Starting network scan...', 'info');
+            setTimeout(() => {
+                document.getElementById('device-count').textContent = Math.floor(Math.random() * 20) + 5;
+                addActivity(`Network scan complete: ${document.getElementById('device-count').textContent} devices found`, 'success');
+            }, 2000);
+        }
+        
+        function activateKillSwitch() {
+            if (confirm('⚠️ WARNING: This will disable ALL network interfaces. Continue?')) {
+                addActivity('🚨 KILL SWITCH ACTIVATED', 'error');
+                document.getElementById('threat-level').textContent = 'CRITICAL';
+                document.getElementById('threat-level').className = 'text-2xl font-bold text-cyber-red';
+            }
+        }
+        
+        function armKillSwitch() {
+            addActivity('Kill switch armed', 'warning');
+        }
+        
+        function disarmKillSwitch() {
+            addActivity('Kill switch disarmed', 'info');
+        }
+        
+        // Placeholder functions for other buttons
+        function startBLEScan() { addActivity('BLE scan started', 'info'); }
+        function startSSIDScan() { addActivity('SSID decloak scan started', 'info'); }
+        function startHeatmap() { addActivity('RSSI heatmapping started', 'info'); }
+        function startStressTest() { addActivity('Stress test initiated', 'warning'); }
+        function startBeaconFlood() { addActivity('Beacon flood simulation started', 'warning'); }
+        function startChannelHop() { addActivity('Channel hopping started', 'info'); }
+        function startMitM() { addActivity('MitM simulation started', 'warning'); }
+        function startAnomalyDetection() { addActivity('AI anomaly monitoring started', 'info'); }
+        function startEntropyAnalysis() { addActivity('Entropy analysis started', 'info'); }
+        function checkBreaches() { addActivity('OSINT breach check initiated', 'info'); }
+        function startDeepfakeDetection() { addActivity('Deepfake detection started', 'info'); }
+        function runPQCAudit() { addActivity('PQC compliance audit started', 'info'); }
+        function enableBehavioralLock() { addActivity('Behavioral lock enabled', 'success'); }
+        function startHIDTest() { addActivity('HID injection test started', 'warning'); }
+        
+        // Initial activity
+        addActivity('System initialized successfully', 'success');
+        addActivity('All security modules loaded', 'info');
+        addActivity('Ready for operations', 'success');
+        
+        // Simulate live data updates
+        setInterval(() => {
+            const alerts = parseInt(document.getElementById('alert-count').textContent);
+            if (Math.random() > 0.9) {
+                document.getElementById('alert-count').textContent = alerts + 1;
+                addActivity('New anomaly detected', 'warning');
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
